@@ -1,5 +1,6 @@
 package com.example.caller.rest;
 
+import java.util.Map;
 import java.util.logging.Logger;
 
 import org.springframework.http.HttpEntity;
@@ -31,5 +32,15 @@ public class Controller {
         HttpEntity<String> entity = new HttpEntity<>(headers);
 
         return restTemplate.exchange("http://callee:9090/callee/call", HttpMethod.GET, entity, String.class).getBody();
+    }
+
+    @PreAuthorize("hasAuthority('SCOPE_USER')")
+    @GetMapping("/hello")
+    public String sayHello(JwtAuthenticationToken token,WebRequest req,HttpHeaders h) {
+        Map<String, Object> claims = token.getTokenAttributes();
+
+        String name = claims.get("preferred_username").toString();
+
+        return String.format("Hello %s!", name);
     }
 }

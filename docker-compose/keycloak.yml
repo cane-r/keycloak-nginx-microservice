@@ -96,13 +96,24 @@ services:
       - callee
       - caller
     networks:
-      - keycloak_network    
+      - keycloak_network
+
+  redis:
+    image: redis:7-alpine # Use a recent stable version
+    # Optional: Add command for password protection
+    # command: redis-server --requirepass YOUR_STRONG_PASSWORD_HERE
+    networks:
+      - keycloak_network
+    volumes:
+      # Optional: Add volume for persistence (sessions survive Redis restarts)
+      - redis_data:/data
 
 volumes:
   postgres_data:
     driver: local
   pgadmin-data:
     driver: local
+  redis_data:
   #~/.m2:
     #driver: local    
 

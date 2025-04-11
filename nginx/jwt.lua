@@ -14,20 +14,20 @@
 -- end
 -- ngx.req.set_header("Authorization", "Bearer " .. decrypted_token)
 
+local oidc = require("resty.openidc");
+local oauth_config = require("oauth_config");
+local helpers = require("helpers");
+local request_uri = ngx.var.uri;
 
-local oauth_opts = {
-    discovery = "http://keycloak:8080/realms/realm/.well-known/openid-configuration",
-    introspection_endpoint_auth_method = "client_secret_post",
-    client_id = "NGINX",
-    client_secret = "fGPiD6DYoi5NbOkXyKYktdkf2GqvmWEi",
-    redirect_uri_scheme = "http",
-    redirect_uri = "http://localhost:8085/caller",
-    use_session = true,
-    bearer_only = false,
-    scope = "openid email profile USER"
-}
+if request_uri and (helpers.startsWith(request_uri, "/public")) then
+    ngx.log(ngx.DEBUG, "Request URI is a public uri , not initiating auth mechanism : " .. (request_uri or "none"))
+    return;
+
+end
+
+local oauth_opts = oauth_config.oauth_opts;
 ngx.log(ngx.DEBUG, "Starting OIDC authentication")
-local res, err = require("resty.openidc").authenticate(oauth_opts)
+local res, err = oidc.authenticate(oauth_opts)
 if err then
     ngx.log(ngx.ERR, "OIDC error: " .. err)
     ngx.status = 401
@@ -38,6 +38,7 @@ ngx.log(ngx.DEBUG, "OIDC success, token: " .. (res.access_token or "none"))
 if res and res.access_token then
     ngx.req.set_header("Authorization", "Bearer " .. res.access_token)
 end
+
 
 -- local jwt = require "resty.jwt"
 

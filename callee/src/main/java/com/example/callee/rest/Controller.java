@@ -23,6 +23,9 @@ public class Controller {
         SecurityContext context = SecurityContextHolder.getContext();
         Authentication authentication = context.getAuthentication();
 
+        String hostName = System.getenv("HOSTNAME");
+        String os = System.getProperty("os.name");
+
         Logger logger = Logger.getLogger(this.getClass().getName().toString());
         JwtAuthenticationToken jwtAuth = (JwtAuthenticationToken) authentication;
         Map<String, Object> claims = jwtAuth.getTokenAttributes();
@@ -32,7 +35,7 @@ public class Controller {
         Map<String, Object> realmAccess = (Map<String, Object>) claims.get("realm_access");
         List<String> roles = (List<String>) realmAccess.get("roles");
 
-        return String.format("Name : %s : Scopes: %s , Roles : %s", name, authentication.getAuthorities(),
+        return String.format("Hostname : %s, OS : %s , Name : %s : Scopes: %s , Roles : %s",hostName,os ,name, authentication.getAuthorities(),
                 String.join(",", roles));
         //return "test";
     }
