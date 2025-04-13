@@ -28,7 +28,7 @@ services:
 
   keycloak:
     image: quay.io/keycloak/keycloak:23.0.6
-    command: start
+    command: ["start", "--import-realm"]
     environment:
       KC_HOSTNAME: localhost
       KC_HOSTNAME_PORT: 8080
@@ -42,6 +42,7 @@ services:
       KC_DB_URL: jdbc:postgresql://postgres/keycloak_db
       KC_DB_USERNAME: keycloak_admin
       KC_DB_PASSWORD: keycloak_db_admin
+      KC_IMPORT_REALMS: true
     ports:
       - 8080:8080
     restart: always
@@ -49,6 +50,8 @@ services:
       - postgres
     networks:
       - keycloak_network
+    volumes:
+      - ../realm-export.json:/opt/keycloak/data/import/realm.json:ro
   
   callee:
     build: ../callee
@@ -61,8 +64,8 @@ services:
       - JAVA_TOOL_OPTIONS=-agentlib:jdwp=transport=dt_socket,address=*:5006,server=y,suspend=n
     networks:
       - keycloak_network
-    volumes:
-      - /home/caner/.m2:/root/.m2
+    # volumes:
+    #   - /home/caner/.m2:/root/.m2
 
   caller:
     build: ../caller
@@ -76,8 +79,8 @@ services:
       # sudo docker inspect $container | grep -i "ipaddress" -> debug at ip:5005
     networks:
       - keycloak_network
-    volumes:
-      - /home/caner/.m2:/root/.m2
+    # volumes:
+    #   - /home/caner/.m2:/root/.m2
 
   nginx:
     #image: openresty/openresty:latest
