@@ -17,12 +17,17 @@
 local oidc = require("resty.openidc");
 local oauth_config = require("oauth_config");
 local helpers = require("helpers");
+local path_config = require("path_config");
 local request_uri = ngx.var.uri;
+local uri = ngx.var.uri;
 
-if request_uri and (helpers.startsWith(request_uri, "/public")) then
-    ngx.log(ngx.DEBUG, "Request URI is a public uri , not initiating auth mechanism : " .. (request_uri or "none"))
-    return;
-
+for _, path in ipairs(path_config.paths) do
+    if request_uri == path or (helpers.startsWith(request_uri,path)
+    or uri == "/"
+   ) then
+       ngx.log(ngx.DEBUG, "Request URI " .. request_uri .. " is in the pre-configured uri list , so not initiating auth mechanism : " .. (path or "none"))
+       return;
+     end
 end
 
 local oauth_opts = oauth_config.oauth_opts;
